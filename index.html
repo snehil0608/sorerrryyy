@@ -1,0 +1,611 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Garden of Sorry</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Quicksand:wght@500;700&family=Patrick+Hand&display=swap" rel="stylesheet">
+<style>
+/* Layout: four garden scenes in a row. Packet of seeds, a plot where she plants and waters five seeds, a swaying meadow where each bloom holds a sorry, and a bouquet that ends at sunrise. Warm morning-paper light, leaf green and flower colours, thick brown ink outlines. */
+:root {
+  --sky1: #ffe9d6;
+  --sky2: #d9f2e6;
+  --leaf: #3f9d6b;
+  --leafd: #2a6f4b;
+  --soil: #7a4e33;
+  --soild: #4a2f20;
+  --poppy: #ff6b5e;
+  --sun: #ffc83d;
+  --lilac: #b79cff;
+  --pink: #ff9ec4;
+  --sky: #7cc7ff;
+  --ink: #34261c;
+  --paper: #fffaf0;
+  --font-display: 'Bagel Fat One', 'Quicksand', system-ui, sans-serif;
+  --font-body: 'Quicksand', system-ui, -apple-system, sans-serif;
+  --font-hand: 'Patrick Hand', 'Quicksand', cursive;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body {
+  margin: 0;
+  background: linear-gradient(180deg, var(--sky1) 0%, var(--sky2) 100%);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-weight: 500;
+  font-size: 17px;
+  line-height: 1.5;
+  overflow: hidden;
+}
+#dawn {
+  position: fixed; inset: 0; z-index: 0; pointer-events: none; opacity: 0; transition: opacity 3s ease;
+  background: radial-gradient(60rem 36rem at 50% 100%, #ffd36b 0%, rgba(255, 190, 120, 0.7) 35%, transparent 70%), linear-gradient(180deg, #ffd1b8, #fff0c9);
+}
+#dawn.on { opacity: 1; }
+#fx { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 60; pointer-events: none; }
+.ground { position: fixed; left: 0; right: 0; bottom: 0; height: 90px; z-index: 0; pointer-events: none; background: linear-gradient(180deg, transparent, rgba(63, 157, 107, 0.22)); }
+
+.app {
+  position: relative; z-index: 1; height: 100%;
+  display: flex; flex-direction: column; gap: 8px; padding-block: 12px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  max-width: 640px; margin: 0 auto;
+}
+.top { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.where { font-family: var(--font-hand); font-size: 21px; margin: 0; color: var(--leafd); }
+.dots { display: flex; gap: 8px; }
+.dot { width: 22px; height: 12px; border-radius: 999px; border: 2.5px solid var(--ink); background: var(--paper); padding: 0; cursor: pointer; transition: all 0.3s; }
+.dot.seen { background: var(--leaf); }
+.dot.now { background: var(--poppy); width: 34px; }
+.dot:disabled { opacity: 0.4; cursor: not-allowed; }
+.dot:focus-visible, .btn:focus-visible, .bed:focus-visible, .bloom:focus-visible, .packet:focus-visible, .water:focus-visible {
+  outline: 3px solid var(--ink); outline-offset: 3px;
+}
+
+.stage { position: relative; flex: 1; min-height: 0; }
+.page {
+  position: absolute; inset: 0; overflow-y: auto; overflow-x: hidden;
+  opacity: 0; visibility: hidden; transform: translateY(30px) scale(0.98);
+  transition: opacity 0.5s, transform 0.6s cubic-bezier(.2, .9, .3, 1), visibility 0s 0.6s;
+  -webkit-overflow-scrolling: touch;
+}
+.page.on { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; }
+.page-in { min-height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; text-align: center; padding: 6px 2px 16px; }
+
+.nav { display: flex; justify-content: space-between; gap: 12px; }
+.btn {
+  font: 700 17px/1 var(--font-body); color: var(--ink); background: var(--sun);
+  border: 3px solid var(--ink); border-radius: 999px; padding: 12px 24px; cursor: pointer;
+  box-shadow: 0 5px 0 var(--ink); transition: transform 0.1s, box-shadow 0.1s, opacity 0.2s;
+}
+.btn:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--ink); }
+.btn.ghost { background: var(--paper); }
+.btn.green { background: #9be3b4; }
+.btn:disabled { opacity: 0.4; cursor: not-allowed; box-shadow: 0 2px 0 var(--ink); }
+.btn.go { animation: hop 1.3s ease-in-out infinite; }
+@keyframes hop { 0%, 100% { transform: none; } 40% { transform: translateY(-6px); } }
+
+h1, h2, p { margin: 0; }
+.title {
+  font-family: var(--font-display); font-weight: 400; line-height: 0.98; letter-spacing: 0.01em;
+  -webkit-text-stroke: 6px var(--ink); paint-order: stroke fill; text-wrap: balance;
+}
+.t-xl { font-size: clamp(50px, 14vw, 82px); color: var(--paper); }
+.t-lg { font-size: clamp(34px, 9vw, 48px); color: var(--paper); }
+.lede { max-width: 36ch; }
+.hand { font-family: var(--font-hand); font-size: 22px; line-height: 1.2; }
+.chip { display: inline-block; font-weight: 700; font-size: 14px; padding: 4px 14px; border-radius: 999px; border: 2.5px solid var(--ink); background: var(--paper); font-variant-numeric: tabular-nums; }
+
+/* packet */
+.packet {
+  position: relative; width: min(230px, 62vw); aspect-ratio: 3 / 4; border: 4px solid var(--ink); border-radius: 12px 12px 8px 8px;
+  background: var(--paper); cursor: pointer; padding: 0; color: inherit; font: inherit; overflow: visible;
+  box-shadow: 8px 8px 0 var(--ink); transform: rotate(-3deg); transition: transform 0.4s cubic-bezier(.3, 1.5, .5, 1);
+  animation: sway 4s ease-in-out infinite;
+}
+@keyframes sway { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(2deg) translateY(-6px); } }
+.packet.open { animation: none; transform: rotate(-12deg) translateY(10px); }
+.packet .top-band { height: 18%; background: repeating-linear-gradient(90deg, var(--poppy) 0 14px, #ff9d94 14px 28px); border-bottom: 4px solid var(--ink); border-radius: 8px 8px 0 0; display: grid; place-items: center; font-family: var(--font-hand); font-weight: 700; font-size: 17px; color: var(--paper); text-shadow: 0 2px 0 var(--ink); letter-spacing: 0.06em; }
+.packet .art { height: 56%; display: grid; place-items: center; background: radial-gradient(circle at 50% 70%, #ffe7ae, transparent 70%); }
+.packet .art svg { height: 92%; width: auto; }
+.packet .lbl { font-family: var(--font-display); font-size: 22px; line-height: 1; color: var(--leafd); padding: 0 6px; }
+.packet .lbl small { display: block; font-family: var(--font-hand); font-size: 15px; color: var(--ink); margin-top: 4px; }
+.packet .flap { position: absolute; top: -4px; left: -4px; right: -4px; height: 18%; background: var(--paper); border: 4px solid var(--ink); border-radius: 8px 8px 0 0; transform-origin: top; transition: transform 0.6s; display: none; }
+.seedfall { position: fixed; z-index: 70; width: 14px; height: 20px; border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%; background: #8a5a33; border: 2px solid var(--ink); pointer-events: none; }
+
+/* plot */
+.beds { width: min(420px, 100%); display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; align-items: end; }
+.bed {
+  position: relative; height: 200px; background: none; border: 0; padding: 0; cursor: pointer; color: inherit; font: inherit; min-width: 0;
+}
+.bed .mound { position: absolute; left: 4%; right: 4%; bottom: 0; height: 40px; background: radial-gradient(circle at 30% 20%, #9b6a48, var(--soil)); border: 3px solid var(--ink); border-radius: 50% 50% 8px 8px / 100% 100% 8px 8px; transition: transform 0.2s; }
+.bed:hover .mound { transform: scale(1.04); }
+.bed .num { position: absolute; bottom: 8px; left: 0; right: 0; font-family: var(--font-hand); font-size: 15px; color: #ffe9d6; z-index: 2; }
+.bed .plant { position: absolute; left: -22%; right: -22%; bottom: 22px; height: 170px; pointer-events: none; transform-origin: 50% 100%; }
+.bed .plant svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.bed .seedmark { position: absolute; left: 50%; bottom: 16px; width: 12px; height: 16px; margin-left: -6px; border-radius: 50%; background: #c8b08a; border: 2px solid var(--ink); display: none; z-index: 2; }
+.bed.planted .seedmark { display: block; }
+.bed.planted .num { display: none; }
+.bed.bloomed .mound { background: radial-gradient(circle at 30% 20%, #6d4529, var(--soild)); }
+.watering { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.water {
+  display: flex; align-items: center; gap: 10px; font: 700 18px/1 var(--font-body); color: var(--ink); background: var(--sky);
+  border: 3px solid var(--ink); border-radius: 999px; padding: 10px 24px 10px 14px; cursor: pointer; box-shadow: 0 5px 0 var(--ink);
+  touch-action: none; user-select: none; -webkit-user-select: none;
+}
+.water.active { transform: translateY(3px); box-shadow: 0 2px 0 var(--ink); }
+.water svg { width: 38px; height: 30px; transition: transform 0.2s; }
+.water.active svg { transform: rotate(-22deg); }
+.water:disabled { opacity: 0.4; cursor: not-allowed; }
+.meter { width: min(260px, 70%); height: 14px; border-radius: 999px; border: 3px solid var(--ink); background: var(--paper); overflow: hidden; }
+.meter i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #9be3b4, var(--leaf)); }
+.status { min-height: 2.6em; max-width: 32ch; }
+
+/* meadow */
+.meadow { width: min(440px, 100%); display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0; align-items: end; padding-top: 8px; }
+.bloom { background: none; border: 0; padding: 0; cursor: pointer; color: inherit; position: relative; min-width: 0; transform-origin: 50% 100%; animation: swayF 4.5s ease-in-out infinite; animation-delay: calc(var(--i) * -0.9s); transition: filter 0.2s; }
+.bloom svg { width: 150%; margin-left: -25%; height: auto; display: block; overflow: visible; }
+.bloom::after { content: ""; position: absolute; left: 50%; top: 0; width: 28px; height: 28px; margin-left: -14px; border-radius: 50%; background: var(--paper); border: 3px solid var(--ink); display: grid; opacity: 0; transform: scale(0); transition: transform 0.3s cubic-bezier(.3, 1.6, .5, 1), opacity 0.2s; }
+.bloom.read .hole { opacity: 1; }
+@keyframes swayF { 0%, 100% { transform: rotate(-2.5deg); } 50% { transform: rotate(2.5deg); } }
+.bloom:hover { filter: brightness(1.08); }
+.bloom .badge { position: absolute; left: 50%; top: -6px; transform: translateX(-50%) scale(0); width: 26px; height: 26px; border-radius: 50%; background: var(--paper); border: 3px solid var(--ink); display: grid; place-items: center; transition: transform 0.35s cubic-bezier(.3, 1.8, .5, 1); z-index: 2; }
+.bloom .badge svg { width: 14px; height: 14px; margin: 0; }
+.bloom.read .badge { transform: translateX(-50%) scale(1); }
+.bloom.cur .head-ring { display: block; }
+.note {
+  width: min(440px, 100%); background: var(--paper); border: 3px solid var(--ink); border-radius: 10px; box-shadow: 6px 6px 0 var(--ink);
+  padding: 16px 18px; font-family: var(--font-hand); font-size: 24px; line-height: 1.22; text-align: left; transform: rotate(-0.8deg); min-height: 5.5em; display: flex; align-items: center;
+}
+.note.pop { animation: pop 0.45s cubic-bezier(.3, 1.6, .5, 1); }
+@keyframes pop { from { transform: scale(0.88) rotate(-3deg); opacity: 0.4; } to { transform: scale(1) rotate(-0.8deg); opacity: 1; } }
+
+/* bouquet */
+.bq { position: relative; width: min(300px, 82vw); height: 330px; }
+.bq .f { position: absolute; left: 50%; bottom: 66px; width: 120px; margin-left: -60px; height: 240px; transform-origin: 50% 100%; transition: transform 1.2s cubic-bezier(.3, 1.3, .5, 1); transform: translateX(var(--sx)) rotate(0deg); }
+.bq .f svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.bq.tied .f { transform: translateX(0) rotate(var(--r)); }
+.bq .cone {
+  position: absolute; left: 50%; bottom: 0; width: 170px; height: 150px; margin-left: -85px; z-index: 3;
+  background: linear-gradient(135deg, #fff3d6 0 50%, #ffe0a6 50%); border: 4px solid var(--ink);
+  clip-path: polygon(0 0, 100% 0, 58% 100%, 42% 100%); filter: drop-shadow(0 0 0 var(--ink));
+}
+.bq .bow { position: absolute; left: 50%; bottom: 72px; width: 76px; margin-left: -38px; z-index: 4; transform: scale(0); transition: transform 0.6s 1s cubic-bezier(.3, 1.8, .5, 1); }
+.bq.tied .bow { transform: scale(1); }
+.card {
+  width: min(420px, 100%); background: var(--paper); border: 3px solid var(--ink); border-radius: 12px; box-shadow: 6px 6px 0 var(--ink);
+  padding: 16px 20px; display: flex; flex-direction: column; align-items: center; gap: 10px;
+}
+.card .big { font-family: var(--font-display); font-size: 26px; line-height: 1.05; color: var(--poppy); }
+.final { display: none; flex-direction: column; align-items: center; gap: 10px; }
+.final.on { display: flex; animation: pop2 0.8s cubic-bezier(.2, .9, .3, 1) both; }
+@keyframes pop2 { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+.stamp { font-family: var(--font-display); font-size: 20px; color: var(--leafd); border: 3px dashed var(--leafd); border-radius: 12px; padding: 4px 14px; transform: rotate(-3deg); background: rgba(255, 250, 240, 0.7); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+</style>
+
+<div id="dawn" aria-hidden="true"></div>
+<div class="ground" aria-hidden="true"></div>
+<canvas id="fx" aria-hidden="true"></canvas>
+
+<div class="app">
+  <header class="top">
+    <p class="where" id="where">Scene 1 · The seed packet</p>
+    <nav class="dots" id="dots" aria-label="Scenes"></nav>
+  </header>
+
+  <main class="stage">
+    <!-- 1 -->
+    <section class="page on" id="p1" aria-label="The seed packet">
+      <div class="page-in">
+        <h1 class="title t-xl">A garden<br>of sorry</h1>
+        <button class="packet" id="packet" type="button" aria-label="Open the packet of sorry seeds">
+          <div class="top-band">SORRY SEEDS</div>
+          <div class="art" id="packetArt"></div>
+          <div class="lbl">Grows into forgiveness<small id="forName">plant with love · water daily</small></div>
+        </button>
+        <p class="lede">I could not find the right words, so I grew some for you. Tap the packet to begin.</p>
+      </div>
+    </section>
+
+    <!-- 2 -->
+    <section class="page" id="p2" aria-label="Plant and water" inert>
+      <div class="page-in">
+        <h2 class="title t-lg">Plant &amp; water</h2>
+        <p class="lede" id="plantHint">Tap each mound to plant a seed.</p>
+        <div class="beds" id="beds"></div>
+        <div class="watering">
+          <button class="water" id="water" type="button" disabled>
+            <svg viewBox="0 0 38 30" aria-hidden="true"><path d="M6 10h18v14a3 3 0 0 1-3 3H9a3 3 0 0 1-3-3z" fill="#fffaf0" stroke="#34261c" stroke-width="2.5" stroke-linejoin="round"/><path d="M24 14l10-6v8l-10 2" fill="#fffaf0" stroke="#34261c" stroke-width="2.5" stroke-linejoin="round"/><path d="M10 10c0-5 10-5 10 0" fill="none" stroke="#34261c" stroke-width="2.5"/></svg>
+            Hold to water
+          </button>
+          <div class="meter" role="progressbar" aria-label="Garden growth" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="meterBox"><i id="meter"></i></div>
+          <span class="chip" id="plantChip">Planted 0 of 5</span>
+        </div>
+        <p class="hand status" id="status1" aria-live="polite"></p>
+      </div>
+    </section>
+
+    <!-- 3 -->
+    <section class="page" id="p3" aria-label="The meadow" inert>
+      <div class="page-in">
+        <h2 class="title t-lg">Read the flowers</h2>
+        <p class="lede">Each bloom grew from one sorry. Tap them all.</p>
+        <div class="meadow" id="meadow"></div>
+        <div class="note" id="note" aria-live="polite">Tap a flower and I will tell you what it says.</div>
+        <span class="chip" id="readChip">Read 0 of 5</span>
+      </div>
+    </section>
+
+    <!-- 4 -->
+    <section class="page" id="p4" aria-label="The bouquet" inert>
+      <div class="page-in">
+        <h2 class="title t-lg" id="h4">For you</h2>
+        <div class="bq" id="bq">
+          <div class="cone" aria-hidden="true"></div>
+          <svg class="bow" viewBox="0 0 76 56" aria-hidden="true"><path d="M38 28C22 4 2 6 4 24c2 18 22 10 34 4zM38 28C54 4 74 6 72 24c-2 18-22 10-34 4z" fill="#ff6b5e" stroke="#34261c" stroke-width="3" stroke-linejoin="round"/><path d="M36 30l-12 24h10l6-18zM40 30l12 24H42l-6-18z" fill="#ff6b5e" stroke="#34261c" stroke-width="3" stroke-linejoin="round"/><circle cx="38" cy="28" r="7" fill="#ffc83d" stroke="#34261c" stroke-width="3"/></svg>
+        </div>
+        <div class="card" id="card">
+          <p class="hand" id="cardText">Five flowers, five sorries. Let me tie them together for you.</p>
+          <button class="btn green" id="tie" type="button">Tie the bouquet</button>
+          <button class="btn" id="take" type="button" hidden>Take the flowers</button>
+        </div>
+        <div class="final" id="final">
+          <p class="big hand" style="font-size:28px">Thank you for forgiving me.</p>
+          <p class="lede">I will water this garden every single day, with kindness, patience and a lot of hugs.</p>
+          <span class="stamp" id="stamp">Growing since today</span>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="nav">
+    <button class="btn ghost" id="back" type="button">← Back</button>
+    <button class="btn" id="next" type="button">Open the packet →</button>
+  </footer>
+</div>
+
+<script>
+(function () {
+  var NAME = ''; // her name goes here, for example 'Riya'
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var TAU = Math.PI * 2, INK = '#34261c', LEAF = '#3f9d6b';
+  function clamp(x, a, b) { return Math.min(b, Math.max(a, x)); }
+  function ease(t) { return t * t * (3 - 2 * t); }
+  function centerOf(el) { var b = el.getBoundingClientRect(); return { x: b.left + b.width / 2, y: b.top + b.height / 2 }; }
+
+  if (NAME) {
+    $('#forName').textContent = 'for ' + NAME + ' · plant with love';
+    $('#h4').textContent = 'For you, ' + NAME;
+  }
+
+  /* ---------- flowers ---------- */
+  var SPECS = [
+    { n: 8, pc: '#ff6b5e', cc: '#34261c', pl: 26, pw: 8, cr: 9, tall: 1.0 },
+    { n: 12, pc: '#ffc83d', cc: '#7a4e33', pl: 24, pw: 5.5, cr: 12, tall: 1.1 },
+    { n: 5, pc: '#b79cff', cc: '#ffc83d', pl: 25, pw: 11, cr: 7, tall: 0.92 },
+    { n: 9, pc: '#ff9ec4', cc: '#fffaf0', pl: 22, pw: 7, cr: 8, tall: 1.05 },
+    { n: 6, pc: '#7cc7ff', cc: '#ffc83d', pl: 27, pw: 9, cr: 8, tall: 0.96 }
+  ];
+  function flowerSVG(s, withStem) {
+    var p = '';
+    for (var k = 0; k < s.n; k++) {
+      var a = k * 360 / s.n;
+      p += '<ellipse cx="50" cy="' + (60 - s.pl * 0.5) + '" rx="' + s.pw + '" ry="' + (s.pl * 0.5) + '" fill="' + s.pc + '" stroke="' + INK + '" stroke-width="2.4" transform="rotate(' + a + ' 50 60)"/>';
+    }
+    var dots = '<circle cx="46" cy="57" r="1.8" fill="#fffaf0" opacity=".7"/><circle cx="54" cy="63" r="1.8" fill="#fffaf0" opacity=".7"/>';
+    return '<svg viewBox="0 0 100 200" aria-hidden="true"><g class="plantG">' +
+      '<path d="M50 200 C45 150 57 110 50 66" fill="none" stroke="' + INK + '" stroke-width="9" stroke-linecap="round"/>' +
+      '<path d="M50 200 C45 150 57 110 50 66" fill="none" stroke="' + LEAF + '" stroke-width="5" stroke-linecap="round"/>' +
+      '<path d="M49 154 q-28 -4 -32 -30 q26 0 32 30z" fill="' + LEAF + '" stroke="' + INK + '" stroke-width="2.4" stroke-linejoin="round"/>' +
+      '<path d="M52 128 q28 -4 32 -30 q-26 0 -32 30z" fill="' + LEAF + '" stroke="' + INK + '" stroke-width="2.4" stroke-linejoin="round"/>' +
+      '<g class="head" style="transform-origin:50px 60px">' + p +
+      '<circle cx="50" cy="60" r="' + s.cr + '" fill="' + s.cc + '" stroke="' + INK + '" stroke-width="2.4"/>' + (s.cc === '#34261c' ? dots : '') + '</g></g></svg>';
+  }
+  function setGrowth(host, g) {
+    var svg = $('svg', host); if (!svg) return;
+    var pg = $('.plantG', svg), head = $('.head', svg);
+    var e = ease(clamp(g, 0, 1));
+    pg.style.transformOrigin = '50px 200px';
+    pg.style.transform = 'scale(' + (0.1 + 0.9 * e).toFixed(3) + ')';
+    var h = clamp((g - 0.55) / 0.45, 0, 1);
+    head.style.opacity = h.toFixed(2);
+    head.style.transform = 'scale(' + (0.2 + 0.8 * ease(h)).toFixed(3) + ') rotate(' + ((1 - h) * -40).toFixed(1) + 'deg)';
+  }
+  function fullFlower(i) { var d = document.createElement('div'); d.innerHTML = flowerSVG(SPECS[i]); return d; }
+
+  $('#packetArt').innerHTML = flowerSVG(SPECS[0]);
+  setGrowth($('#packetArt'), 1);
+
+  /* ---------- confetti, petals, water drops, butterflies ---------- */
+  var fx = $('#fx'), fc = fx.getContext('2d'), dpr = 1, vw = innerWidth, vh = innerHeight;
+  var parts = [], drops = [], petals = [], fliers = [];
+  var PCOL = ['#ff6b5e', '#ffc83d', '#b79cff', '#ff9ec4', '#7cc7ff', '#9be3b4'];
+  function fit() {
+    dpr = Math.min(window.devicePixelRatio || 1, 2); vw = innerWidth; vh = innerHeight;
+    fx.width = Math.round(vw * dpr); fx.height = Math.round(vh * dpr);
+  }
+  function burst(x, y, n, power) {
+    power = power || 1; if (reduce) n = Math.ceil(n / 4);
+    for (var i = 0; i < n; i++) {
+      var a = Math.random() * TAU, sp = (2 + Math.random() * 6) * power;
+      parts.push({ x: x, y: y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 3 * power, g: 0.2, s: 4 + Math.random() * 5, c: PCOL[(Math.random() * PCOL.length) | 0], life: 60 + Math.random() * 40, r: Math.random() * 6, vr: (Math.random() - 0.5) * 0.4 });
+    }
+  }
+  var rainPetals = false;
+  function spawnPetal() {
+    petals.push({ x: Math.random() * vw, y: -20, vy: 1.2 + Math.random() * 1.6, sw: Math.random() * TAU, sa: 0.6 + Math.random() * 1.2, r: Math.random() * TAU, vr: (Math.random() - 0.5) * 0.08, s: 7 + Math.random() * 7, c: PCOL[(Math.random() * PCOL.length) | 0] });
+  }
+  function initFliers() {
+    fliers = [];
+    for (var i = 0; i < 5; i++) fliers.push({ x: Math.random() * vw, y: vh * (0.2 + Math.random() * 0.4), a: Math.random() * TAU, t: Math.random() * 10, c: PCOL[i], sp: 0.8 + Math.random() * 0.6 });
+  }
+  var pointer = { x: -999, y: -999 };
+  window.addEventListener('pointermove', function (e) { pointer.x = e.clientX; pointer.y = e.clientY; });
+
+  function drawFx(t) {
+    fc.setTransform(dpr, 0, 0, dpr, 0, 0);
+    fc.clearRect(0, 0, vw, vh);
+    // water drops
+    drops = drops.filter(function (d) { return d.y < d.ty; });
+    fc.strokeStyle = '#4aa9ee'; fc.lineWidth = 3; fc.lineCap = 'round';
+    drops.forEach(function (d) { d.y += d.v; fc.globalAlpha = 0.9; fc.beginPath(); fc.moveTo(d.x, d.y - 9); fc.lineTo(d.x, d.y); fc.stroke(); });
+    fc.globalAlpha = 1;
+    // confetti
+    parts = parts.filter(function (p) { return p.life > 0 && p.y < vh + 30; });
+    parts.forEach(function (p) {
+      p.vy += p.g; p.vx *= 0.99; p.x += p.vx; p.y += p.vy; p.r += p.vr; p.life--;
+      fc.save(); fc.translate(p.x, p.y); fc.rotate(p.r); fc.globalAlpha = clamp(p.life / 25, 0, 1); fc.fillStyle = p.c; fc.strokeStyle = INK; fc.lineWidth = 1.5;
+      fc.beginPath(); fc.ellipse(0, 0, p.s, p.s * 0.55, 0, 0, TAU); fc.fill(); fc.stroke(); fc.restore();
+    });
+    // falling petals
+    if (rainPetals && !reduce && petals.length < 60 && Math.random() < 0.35) spawnPetal();
+    petals = petals.filter(function (p) { return p.y < vh + 30; });
+    petals.forEach(function (p) {
+      p.y += p.vy; p.sw += 0.03; p.x += Math.sin(p.sw) * p.sa; p.r += p.vr;
+      fc.save(); fc.translate(p.x, p.y); fc.rotate(p.r); fc.fillStyle = p.c; fc.strokeStyle = INK; fc.lineWidth = 1.5;
+      fc.beginPath(); fc.ellipse(0, 0, p.s, p.s * 0.5, 0, 0, TAU); fc.fill(); fc.stroke(); fc.restore();
+    });
+    // butterflies on the meadow page
+    if (cur === 2) {
+      fliers.forEach(function (f) {
+        f.t += 0.05;
+        var dx = pointer.x - f.x, dy = pointer.y - f.y, dist = Math.hypot(dx, dy);
+        if (dist < 220 && dist > 30) { var ta = Math.atan2(dy, dx); var da = Math.atan2(Math.sin(ta - f.a), Math.cos(ta - f.a)); f.a += da * 0.03; }
+        else f.a += Math.sin(f.t * 0.7) * 0.05;
+        var sp = reduce ? 0 : f.sp;
+        f.x += Math.cos(f.a) * sp; f.y += Math.sin(f.a) * sp + Math.sin(f.t * 3) * 0.3;
+        if (f.x < -30) f.x = vw + 30; if (f.x > vw + 30) f.x = -30;
+        if (f.y < 40) f.a = Math.abs(f.a) * 0.5; if (f.y > vh * 0.75) f.a = -Math.abs(f.a) * 0.5;
+        var flap = reduce ? 0.8 : Math.abs(Math.sin(f.t * 5));
+        fc.save(); fc.translate(f.x, f.y); fc.rotate(f.a + Math.PI / 2);
+        fc.fillStyle = f.c; fc.strokeStyle = INK; fc.lineWidth = 1.8;
+        [-1, 1].forEach(function (sd) {
+          fc.beginPath(); fc.ellipse(sd * 8 * flap, -3, 9 * flap + 1, 12, sd * 0.3, 0, TAU); fc.fill(); fc.stroke();
+          fc.beginPath(); fc.ellipse(sd * 6 * flap, 8, 6 * flap + 1, 8, -sd * 0.3, 0, TAU); fc.fill(); fc.stroke();
+        });
+        fc.fillStyle = INK; fc.beginPath(); fc.ellipse(0, 2, 2, 9, 0, 0, TAU); fc.fill();
+        fc.restore();
+      });
+    }
+  }
+
+  /* ---------- page 1: packet ---------- */
+  var packetOpen = false;
+  function openPacket() {
+    if (packetOpen) return;
+    packetOpen = true;
+    $('#packet').classList.add('open');
+    var c = centerOf($('#packet'));
+    for (var i = 0; i < 5; i++) {
+      (function (i) {
+        var s = document.createElement('div'); s.className = 'seedfall';
+        s.style.left = (c.x - 30 + i * 15) + 'px'; s.style.top = (c.y + 10) + 'px';
+        document.body.appendChild(s);
+        var a = s.animate ? s.animate([{ transform: 'translateY(0) rotate(0)', opacity: 1 }, { transform: 'translateY(' + (vh * 0.4) + 'px) rotate(' + (200 + i * 40) + 'deg)', opacity: 0 }], { duration: reduce ? 1 : 900 + i * 120, easing: 'cubic-bezier(.5,0,1,.7)', delay: reduce ? 0 : i * 90 }) : null;
+        if (a) a.onfinish = function () { s.remove(); }; else s.remove();
+      })(i);
+    }
+    burst(c.x, c.y, 24, 0.8);
+    setTimeout(function () { go(1); }, reduce ? 0 : 1300);
+  }
+  $('#packet').addEventListener('click', openPacket);
+
+  /* ---------- page 2: plot ---------- */
+  var beds = $('#beds'), bedEls = [], planted = [false, false, false, false, false], growth = [0, 0, 0, 0, 0], bloomed = [false, false, false, false, false];
+  SPECS.forEach(function (s, i) {
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'bed';
+    b.setAttribute('aria-label', 'Plant seed ' + (i + 1));
+    b.innerHTML = '<span class="plant"></span><span class="mound"></span><span class="seedmark"></span><span class="num">tap</span>';
+    var plant = $('.plant', b); plant.innerHTML = flowerSVG(s); plant.style.opacity = '0'; setGrowth(plant, 0);
+    b.addEventListener('click', function () { plantSeed(i); });
+    beds.appendChild(b); bedEls.push(b);
+  });
+  var plantedCount = function () { return planted.filter(Boolean).length; };
+  function updateP2() {
+    var pc = plantedCount();
+    $('#plantChip').textContent = 'Planted ' + pc + ' of 5';
+    $('#water').disabled = pc === 0;
+    var total = growth.reduce(function (a, b) { return a + b; }, 0) / 5;
+    $('#meter').style.width = (total * 100).toFixed(0) + '%';
+    $('#meterBox').setAttribute('aria-valuenow', String(Math.round(total * 100)));
+    $('#plantHint').textContent = pc < 5 ? 'Tap each mound to plant a seed.' : (bloomed.every(Boolean) ? 'Everything bloomed.' : 'All planted. Now hold the watering can.');
+  }
+  function plantSeed(i) {
+    if (planted[i]) return;
+    planted[i] = true; bedEls[i].classList.add('planted');
+    var c = centerOf(bedEls[i]);
+    burst(c.x, c.y + 50, 8, 0.4);
+    $('#status1').textContent = plantedCount() === 5 ? 'All five tucked in. Time for water.' : 'Tucked in. Plant the rest, or start watering.';
+    updateP2();
+  }
+  var watering = false, lastT = 0;
+  var wBtn = $('#water');
+  function startW() { if (wBtn.disabled) return; watering = true; wBtn.classList.add('active'); }
+  function endW() { watering = false; wBtn.classList.remove('active'); }
+  wBtn.addEventListener('pointerdown', function (e) { e.preventDefault(); try { wBtn.setPointerCapture(e.pointerId); } catch (x) {} startW(); });
+  wBtn.addEventListener('pointerup', endW); wBtn.addEventListener('pointercancel', endW); wBtn.addEventListener('lostpointercapture', endW);
+  wBtn.addEventListener('keydown', function (e) { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) { e.preventDefault(); startW(); } });
+  wBtn.addEventListener('keyup', function (e) { if (e.key === ' ' || e.key === 'Enter') endW(); });
+  wBtn.addEventListener('blur', endW);
+  wBtn.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+  function stepWater(dt) {
+    if (!watering) return;
+    var any = false;
+    for (var i = 0; i < 5; i++) {
+      if (!planted[i] || bloomed[i]) continue;
+      any = true;
+      growth[i] = clamp(growth[i] + dt / (2600 + i * 450), 0, 1);
+      var plant = $('.plant', bedEls[i]);
+      plant.style.opacity = '1';
+      $('.seedmark', bedEls[i]).style.display = growth[i] > 0.05 ? 'none' : 'block';
+      setGrowth(plant, growth[i]);
+      var c = centerOf(bedEls[i]);
+      if (Math.random() < 0.6) drops.push({ x: c.x + (Math.random() - 0.5) * 36, y: c.y - 110, v: 9 + Math.random() * 4, ty: c.y + 40 });
+      if (growth[i] >= 1) {
+        bloomed[i] = true; bedEls[i].classList.add('bloomed');
+        burst(c.x, c.y - 40, 30, 0.9);
+      }
+    }
+    if (!any && plantedCount() < 5 && plantedCount() > 0) $('#status1').textContent = 'Those are done. Plant the rest!';
+    if (bloomed.every(Boolean)) { $('#status1').textContent = 'Look at them! Five blooms, all for you.'; endW(); updateAfterBloom(); }
+    updateP2();
+  }
+  function updateAfterBloom() { nextState(); }
+
+  /* ---------- page 3: meadow ---------- */
+  var MSGS = [
+    'I am sorry I hurt you. I should have thought before I spoke, and I did not.',
+    'I am sorry I made you feel small. You are the brightest thing in my day.',
+    'I am sorry for the times I did not listen. I am listening now, with my whole heart.',
+    'I am sorry for the silence afterwards. I should have come to you first.',
+    'I am sorry, and I promise: next time I will choose kindness over being right.'
+  ];
+  var meadow = $('#meadow'), readSet = {}, bloomEls = [];
+  var CHECK = '<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2 7.5l3.2 3L12 3.5" fill="none" stroke="#3f9d6b" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  SPECS.forEach(function (s, i) {
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'bloom'; b.style.setProperty('--i', i);
+    b.setAttribute('aria-label', 'Flower ' + (i + 1) + ' of 5. Tap to read.');
+    b.innerHTML = flowerSVG(s) + '<span class="badge">' + CHECK + '</span>';
+    b.style.marginTop = ((1 - s.tall) * 80) + 'px';
+    b.addEventListener('click', function () {
+      var note = $('#note'); note.textContent = MSGS[i];
+      note.classList.remove('pop'); void note.offsetWidth; note.classList.add('pop');
+      var c = centerOf(b); burst(c.x, c.y - 30, 14, 0.6);
+      b.classList.add('read'); readSet[i] = true;
+      var n = Object.keys(readSet).length;
+      $('#readChip').textContent = 'Read ' + n + ' of 5';
+      if (n === 5) { burst(vw / 2, vh * 0.4, 60, 1.2); }
+      nextState();
+    });
+    meadow.appendChild(b); bloomEls.push(b);
+  });
+
+  /* ---------- page 4: bouquet ---------- */
+  var bq = $('#bq'), bqEls = [];
+  var SX = [-110, -55, 0, 55, 110], ROT = [-26, -13, 0, 13, 26];
+  SPECS.forEach(function (s, i) {
+    var f = document.createElement('div'); f.className = 'f';
+    f.style.setProperty('--sx', SX[i] + 'px'); f.style.setProperty('--r', ROT[i] + 'deg');
+    f.style.height = (200 + s.tall * 40) + 'px';
+    f.style.zIndex = String(i === 2 ? 2 : 1);
+    f.innerHTML = flowerSVG(s);
+    bq.insertBefore(f, bq.firstChild); bqEls.push(f);
+  });
+  var tied = false, taken = false;
+  $('#tie').addEventListener('click', function () {
+    if (tied) return; tied = true;
+    bq.classList.add('tied');
+    $('#tie').hidden = true;
+    $('#cardText').textContent = 'These are for you. I am so sorry, and I love you. Will you take them?';
+    setTimeout(function () { $('#take').hidden = false; $('#take').classList.add('go'); }, reduce ? 0 : 1500);
+    var c = centerOf(bq); burst(c.x, c.y, 30, 0.8);
+  });
+  $('#take').addEventListener('click', function () {
+    if (taken) return; taken = true;
+    $('#take').hidden = true; $('#card').style.display = 'none';
+    $('#dawn').classList.add('on');
+    rainPetals = true;
+    var d = new Date(), months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+    $('#stamp').textContent = 'Growing since ' + d.getDate() + ' ' + months[d.getMonth()] + ' ' + d.getFullYear();
+    $('#final').classList.add('on');
+    var c = centerOf(bq);
+    burst(c.x, c.y, 100, 1.5);
+    setTimeout(function () { burst(vw * 0.2, vh * 0.5, 60, 1.2); burst(vw * 0.8, vh * 0.5, 60, 1.2); }, 400);
+    setTimeout(function () { $('#final').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'nearest' }); }, 600);
+    nextState();
+  });
+
+  /* ---------- paging ---------- */
+  var pages = $$('.page');
+  var WHERE = ['Scene 1 · The seed packet', 'Scene 2 · Plant & water', 'Scene 3 · The meadow', 'Scene 4 · The bouquet'];
+  var cur = 0, reached = 0;
+  var dotsEl = $('#dots');
+  var dotBtns = pages.map(function (p, i) {
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'dot'; b.setAttribute('aria-label', WHERE[i]);
+    b.addEventListener('click', function () { go(i); });
+    dotsEl.appendChild(b); return b;
+  });
+  function nextState() {
+    var nx = $('#next'); nx.classList.remove('go');
+    if (cur === 0) { nx.disabled = false; nx.textContent = 'Open the packet →'; }
+    else if (cur === 1) { var ok = bloomed.every(Boolean); nx.disabled = !ok; nx.textContent = ok ? 'See the meadow →' : 'Plant and water first'; if (ok) nx.classList.add('go'); }
+    else if (cur === 2) { var n = Object.keys(readSet).length; nx.disabled = n < 5; nx.textContent = n < 5 ? 'Read all five' : 'Make the bouquet →'; if (n === 5) nx.classList.add('go'); }
+    else { nx.disabled = !taken; nx.textContent = taken ? 'Plant again ↺' : 'Take the flowers first'; if (taken) nx.classList.add('go'); }
+  }
+  function render() {
+    $('#where').textContent = WHERE[cur];
+    dotBtns.forEach(function (b, i) {
+      b.classList.toggle('now', i === cur); b.classList.toggle('seen', i !== cur && i <= reached); b.disabled = i > reached;
+      if (i === cur) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+    });
+    $('#back').disabled = cur === 0;
+    nextState();
+  }
+  function go(n) {
+    if (n < 0 || n >= pages.length || n === cur) return;
+    endW();
+    pages.forEach(function (p, i) { p.classList.toggle('on', i === n); p.inert = i !== n; });
+    cur = n; reached = Math.max(reached, n); pages[n].scrollTop = 0;
+    if (n === 2) initFliers();
+    render();
+  }
+  function resetAll() {
+    packetOpen = false; $('#packet').classList.remove('open');
+    planted = [false, false, false, false, false]; growth = [0, 0, 0, 0, 0]; bloomed = [false, false, false, false, false];
+    bedEls.forEach(function (b) { b.classList.remove('planted', 'bloomed'); var pl = $('.plant', b); pl.style.opacity = '0'; setGrowth(pl, 0); $('.seedmark', b).style.display = ''; });
+    $('#status1').textContent = ''; updateP2();
+    readSet = {}; bloomEls.forEach(function (b) { b.classList.remove('read'); });
+    $('#readChip').textContent = 'Read 0 of 5'; $('#note').textContent = 'Tap a flower and I will tell you what it says.';
+    tied = false; taken = false; bq.classList.remove('tied'); $('#tie').hidden = false; $('#take').hidden = true; $('#take').classList.remove('go');
+    $('#card').style.display = ''; $('#cardText').textContent = 'Five flowers, five sorries. Let me tie them together for you.';
+    $('#final').classList.remove('on'); $('#dawn').classList.remove('on'); rainPetals = false; petals = [];
+    reached = 0;
+  }
+  $('#back').addEventListener('click', function () { go(cur - 1); });
+  $('#next').addEventListener('click', function () {
+    if ($('#next').disabled) return;
+    if (cur === 0) openPacket();
+    else if (cur === 3) { resetAll(); cur = 3; go(0); }
+    else go(cur + 1);
+  });
+  updateP2(); render();
+
+  function resize() { fit(); }
+  window.addEventListener('resize', resize); resize();
+  function frame(now) {
+    var t = now / 1000, dt = lastT ? Math.min(50, now - lastT) : 16; lastT = now;
+    if (cur === 1) stepWater(dt);
+    drawFx(t);
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+</script>
+
+</body></html>
